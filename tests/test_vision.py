@@ -1,3 +1,4 @@
+import joblib
 import numpy as np
 from skimage.io import imsave
 
@@ -9,6 +10,17 @@ from vinspect.train import ART, train_and_save
 def test_val_accuracy_above_bar() -> None:
     meta = train_and_save(seed=0)
     assert meta["val_accuracy"] >= 0.85
+
+
+def test_training_is_reproducible_for_a_fixed_seed() -> None:
+    first_meta = train_and_save(seed=23)
+    first_coef = joblib.load(ART / "model.joblib").named_steps["clf"].coef_.copy()
+
+    second_meta = train_and_save(seed=23)
+    second_coef = joblib.load(ART / "model.joblib").named_steps["clf"].coef_
+
+    assert first_meta == second_meta
+    np.testing.assert_array_equal(first_coef, second_coef)
 
 
 def test_predict_image_loads_grayscale_rgb_and_rgba_files(tmp_path) -> None:

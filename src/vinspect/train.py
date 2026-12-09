@@ -31,7 +31,9 @@ def train_and_save(seed: int = 0) -> dict:
     x, y = build_dataset(150, seed=seed)
     x_h = _hog_features(x)
     x_tr, x_te, y_tr, y_te = train_test_split(x_h, y, test_size=0.2, random_state=seed, stratify=y)
-    pipe = Pipeline([("scale", StandardScaler()), ("clf", LinearSVC(max_iter=5000))])
+    pipe = Pipeline(
+        [("scale", StandardScaler()), ("clf", LinearSVC(max_iter=5000, random_state=seed))]
+    )
     pipe.fit(x_tr, y_tr)
     acc = float(pipe.score(x_te, y_te))
     ART.mkdir(parents=True, exist_ok=True)
