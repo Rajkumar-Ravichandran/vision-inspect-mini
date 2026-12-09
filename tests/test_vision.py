@@ -42,6 +42,18 @@ def test_predict_image_loads_grayscale_rgb_and_rgba_files(tmp_path) -> None:
         assert result["predicted_defect"] is True
 
 
+def test_predict_image_accepts_singleton_grayscale_channel(tmp_path, monkeypatch) -> None:
+    train_and_save(seed=0)
+    image_path = tmp_path / "singleton-channel.tif"
+    pixels = make_image(True, seed=4)[:, :, None]
+    monkeypatch.setattr("vinspect.cli.imread", lambda _path: pixels)
+
+    result = predict_image(image_path, ART / "model.joblib")
+
+    assert result["image"] == str(image_path)
+    assert result["predicted_defect"] is True
+
+
 def test_dataset_builder_rejects_invalid_class_counts() -> None:
     import pytest
 

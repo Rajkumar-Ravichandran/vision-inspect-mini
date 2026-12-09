@@ -29,11 +29,14 @@ def predict_defect(seed: int, model_path: Path | None = None) -> dict:
 def predict_image(image_path: Path, model_path: Path | None = None) -> dict:
     image = img_as_float32(imread(image_path))
     if image.ndim == 3:
-        if image.shape[2] == 4:
+        if image.shape[2] == 1:
+            image = image[:, :, 0]
+        elif image.shape[2] == 4:
             image = rgba2rgb(image)
-        if image.shape[2] != 3:
+        if image.ndim == 3 and image.shape[2] != 3:
             raise ValueError("image must be grayscale, RGB, or RGBA")
-        image = rgb2gray(image)
+        if image.ndim == 3:
+            image = rgb2gray(image)
     if image.ndim != 2 or not image.shape[0] or not image.shape[1]:
         raise ValueError("image must have non-empty height and width")
     if not np.isfinite(image).all():
