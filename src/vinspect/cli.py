@@ -50,13 +50,16 @@ def predict_image(image_path: Path, model_path: Path | None = None) -> dict:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("train")
+    train_parser = sub.add_parser("train")
+    train_parser.add_argument(
+        "--seed", type=int, default=0, help="random seed for dataset generation and model training"
+    )
     p = sub.add_parser("image")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("path", nargs="?", type=Path, help="optional grayscale, RGB, or RGBA image")
     args = parser.parse_args(argv)
     if args.cmd == "train":
-        print(json.dumps(train_and_save(), indent=2))
+        print(json.dumps(train_and_save(seed=args.seed), indent=2))
         return
     result = predict_image(args.path) if args.path else predict_defect(args.seed)
     print(json.dumps(result, indent=2))

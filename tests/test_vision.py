@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from skimage.io import imsave
 
-from vinspect.cli import predict_image
+from vinspect.cli import main, predict_image
 from vinspect.data import build_dataset, make_image
 from vinspect.train import ART, train_and_save
 
@@ -68,3 +68,17 @@ def test_training_metadata_records_seed_split_and_model(tmp_path, monkeypatch) -
 def test_data_generation_rejects_invalid_seeds(seed) -> None:
     with pytest.raises(ValueError, match="seed must be a non-negative integer"):
         build_dataset(seed=seed)
+
+
+def test_train_cli_passes_seed_to_training(monkeypatch, capsys) -> None:
+    captured = {}
+
+    def fake_train_and_save(seed):
+        captured["seed"] = seed
+        return {"seed": seed}
+
+    monkeypatch.setattr("vinspect.cli.train_and_save", fake_train_and_save)
+    main(["train", "--seed", "17"])
+
+    assert captured["seed"] == 17
+    assert json.loads(capsys.readouterr().out) == {"seed": 17}

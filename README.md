@@ -5,6 +5,7 @@ Synthetic 64×64 **defect blobs**; **HOG + LinearSVC**; target val accuracy ≥ 
 ```bash
 pip install -e ".[dev]"
 make check
+python -m vinspect.cli train --seed 99
 python -m vinspect.cli image --seed 99
 python -m vinspect.cli image path/to/inspection.png
 ```
