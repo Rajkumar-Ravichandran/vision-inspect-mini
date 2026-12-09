@@ -6,6 +6,9 @@ Synthetic 64×64 **defect blobs**; **HOG + LinearSVC**; target val accuracy ≥ 
 pip install -e ".[dev]"
 make check
 python -m vinspect.cli image --seed 99
+python -m vinspect.cli image path/to/inspection.png
 ```
+
+Image inference accepts grayscale, RGB, and RGBA files and resizes them to the model's 64×64 input. The bundled model is trained on synthetic centered-defect images; treat external-image predictions as a pipeline demo, not a validated inspection system.
 
 See [PLAN.md](PLAN.md) and [CASE_STUDY.md](CASE_STUDY.md).
