@@ -38,6 +38,15 @@ def train_and_save(seed: int = 0) -> dict:
     acc = float(pipe.score(x_te, y_te))
     ART.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, ART / "model.joblib")
-    meta = {"val_accuracy": acc, "hog_orientations": 8}
+    meta = {
+        "model": "LinearSVC",
+        "feature_extractor": "HOG",
+        "hog_orientations": 8,
+        "seed": seed,
+        "n_per_class": 150,
+        "train_samples": len(y_tr),
+        "validation_samples": len(y_te),
+        "val_accuracy": acc,
+    }
     (ART / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta

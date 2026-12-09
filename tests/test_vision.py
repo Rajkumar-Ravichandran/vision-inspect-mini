@@ -1,5 +1,8 @@
+import json
+
 import joblib
 import numpy as np
+import pytest
 from skimage.io import imsave
 
 from vinspect.cli import predict_image
@@ -45,3 +48,23 @@ def test_dataset_builder_rejects_invalid_class_counts() -> None:
     for n_per_class in (0, -1, 1.5, True):
         with pytest.raises(ValueError, match="n_per_class must be a positive integer"):
             build_dataset(n_per_class=n_per_class)
+
+
+def test_training_metadata_records_seed_split_and_model(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr("vinspect.train.ART", tmp_path)
+
+    meta = train_and_save(seed=17)
+    stored = json.loads((tmp_path / "metadata.json").read_text(encoding="utf-8"))
+
+    assert stored == meta
+    assert meta["seed"] == 17
+    assert meta["train_samples"] + meta["validation_samples"] == 300
+    assert meta["model"] == "LinearSVC"
+    assert meta["feature_extractor"] == "HOG"
+    assert meta["val_accuracy"] >= 0.85
+
+
+@pytest.mark.parametrize("seed", [-1, 1.5, True])
+def test_data_generation_rejects_invalid_seeds(seed) -> None:
+    with pytest.raises(ValueError, match="seed must be a non-negative integer"):
+        build_dataset(seed=seed)
