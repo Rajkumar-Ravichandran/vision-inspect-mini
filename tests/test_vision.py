@@ -3,7 +3,7 @@ import numpy as np
 from skimage.io import imsave
 
 from vinspect.cli import predict_image
-from vinspect.data import make_image
+from vinspect.data import build_dataset, make_image
 from vinspect.train import ART, train_and_save
 
 
@@ -37,3 +37,11 @@ def test_predict_image_loads_grayscale_rgb_and_rgba_files(tmp_path) -> None:
 
         assert result["image"] == str(image_path)
         assert result["predicted_defect"] is True
+
+
+def test_dataset_builder_rejects_invalid_class_counts() -> None:
+    import pytest
+
+    for n_per_class in (0, -1, 1.5, True):
+        with pytest.raises(ValueError, match="n_per_class must be a positive integer"):
+            build_dataset(n_per_class=n_per_class)

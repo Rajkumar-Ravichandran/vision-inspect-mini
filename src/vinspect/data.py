@@ -21,6 +21,8 @@ def make_image(defect: bool, seed: int) -> np.ndarray:
 
 
 def build_dataset(n_per_class: int = 120, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    if isinstance(n_per_class, bool) or not isinstance(n_per_class, int) or n_per_class <= 0:
+        raise ValueError("n_per_class must be a positive integer")
     rng = np.random.default_rng(seed)
     x_list: list[np.ndarray] = []
     y_list: list[int] = []
