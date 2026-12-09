@@ -62,6 +62,13 @@ def test_training_metadata_records_seed_split_and_model(tmp_path, monkeypatch) -
     assert meta["model"] == "LinearSVC"
     assert meta["feature_extractor"] == "HOG"
     assert meta["val_accuracy"] >= 0.85
+    assert 0 <= meta["val_balanced_accuracy"] <= 1
+    assert 0 <= meta["val_precision"] <= 1
+    assert 0 <= meta["val_recall"] <= 1
+    assert 0 <= meta["val_f1"] <= 1
+    confusion = np.asarray(meta["val_confusion_matrix"])
+    assert confusion.shape == (2, 2)
+    assert confusion.sum() == meta["validation_samples"]
 
 
 @pytest.mark.parametrize("seed", [-1, 1.5, True])

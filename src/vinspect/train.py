@@ -8,6 +8,13 @@ from pathlib import Path
 import joblib
 import numpy as np
 from skimage.feature import hog
+from sklearn.metrics import (
+    balanced_accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -35,7 +42,9 @@ def train_and_save(seed: int = 0) -> dict:
         [("scale", StandardScaler()), ("clf", LinearSVC(max_iter=5000, random_state=seed))]
     )
     pipe.fit(x_tr, y_tr)
+    predictions = pipe.predict(x_te)
     acc = float(pipe.score(x_te, y_te))
+    confusion = confusion_matrix(y_te, predictions, labels=[0, 1])
     ART.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, ART / "model.joblib")
     meta = {
@@ -47,6 +56,11 @@ def train_and_save(seed: int = 0) -> dict:
         "train_samples": len(y_tr),
         "validation_samples": len(y_te),
         "val_accuracy": acc,
+        "val_balanced_accuracy": float(balanced_accuracy_score(y_te, predictions)),
+        "val_precision": float(precision_score(y_te, predictions, zero_division=0)),
+        "val_recall": float(recall_score(y_te, predictions, zero_division=0)),
+        "val_f1": float(f1_score(y_te, predictions, zero_division=0)),
+        "val_confusion_matrix": confusion.tolist(),
     }
     (ART / "metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return meta
