@@ -11,14 +11,17 @@ def test_val_accuracy_above_bar() -> None:
     assert meta["val_accuracy"] >= 0.85
 
 
-def test_predict_image_loads_rgb_files_and_resizes(tmp_path) -> None:
+def test_predict_image_loads_grayscale_rgb_and_rgba_files(tmp_path) -> None:
     train_and_save(seed=0)
-    image_path = tmp_path / "defect.png"
     image = make_image(True, seed=4)
-    rgb = np.repeat(image[:, :, None], 3, axis=2)
-    imsave(image_path, np.round(rgb * 255).astype(np.uint8), check_contrast=False)
+    grayscale = np.round(image * 255).astype(np.uint8)
+    rgb = np.repeat(grayscale[:, :, None], 3, axis=2)
+    rgba = np.concatenate([rgb, np.full((*rgb.shape[:2], 1), 255, dtype=np.uint8)], axis=2)
 
-    result = predict_image(image_path, ART / "model.joblib")
+    for name, pixels in [("gray", grayscale), ("rgb", rgb), ("rgba", rgba)]:
+        image_path = tmp_path / f"{name}.png"
+        imsave(image_path, pixels, check_contrast=False)
+        result = predict_image(image_path, ART / "model.joblib")
 
-    assert result["image"] == str(image_path)
-    assert result["predicted_defect"] is True
+        assert result["image"] == str(image_path)
+        assert result["predicted_defect"] is True
