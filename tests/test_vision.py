@@ -7,12 +7,32 @@ from skimage.io import imsave
 
 from vinspect.cli import main, predict_image
 from vinspect.data import build_dataset, make_image
-from vinspect.train import ART, train_and_save
+from vinspect.train import ART, train_and_save, wilson_interval
+
+
+@pytest.mark.parametrize("successes", [0, 5, 10])
+def test_wilson_interval_bounds_accuracy(successes: int) -> None:
+    lower, upper = wilson_interval(successes, 10)
+
+    assert 0 <= lower <= successes / 10 <= upper <= 1
+
+
+@pytest.mark.parametrize("successes,total", [(-1, 10), (11, 10), (0, 0), (True, 10)])
+def test_wilson_interval_rejects_invalid_counts(successes, total) -> None:
+    with pytest.raises(ValueError, match="0 <= successes <= total"):
+        wilson_interval(successes, total)
 
 
 def test_val_accuracy_above_bar() -> None:
     meta = train_and_save(seed=0)
     assert meta["val_accuracy"] >= 0.85
+    lower, upper = meta["val_accuracy_ci95"]
+    assert 0 <= lower <= meta["val_accuracy"] <= upper <= 1
+    precision_interval = meta["val_precision_ci95"]
+    assert precision_interval is not None
+    assert precision_interval[0] <= meta["val_precision"] <= precision_interval[1]
+    recall_lower, recall_upper = meta["val_recall_ci95"]
+    assert recall_lower <= meta["val_recall"] <= recall_upper
 
 
 def test_training_is_reproducible_for_a_fixed_seed() -> None:
@@ -77,6 +97,8 @@ def test_training_metadata_records_seed_split_and_model(tmp_path, monkeypatch) -
     assert 0 <= meta["val_balanced_accuracy"] <= 1
     assert 0 <= meta["val_precision"] <= 1
     assert 0 <= meta["val_recall"] <= 1
+    assert meta["val_precision_ci95"] is not None
+    assert meta["val_recall_ci95"][0] <= meta["val_recall"] <= meta["val_recall_ci95"][1]
     assert 0 <= meta["val_f1"] <= 1
     confusion = np.asarray(meta["val_confusion_matrix"])
     assert confusion.shape == (2, 2)
