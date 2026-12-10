@@ -13,6 +13,6 @@ python -m vinspect.cli image path/to/inspection.png
 Image inference accepts grayscale, RGB, and RGBA files and resizes them to the model's 64×64 input. The bundled model is trained on synthetic centered-defect images; treat external-image predictions as a pipeline demo, not a validated inspection system.
 
 Training metadata includes validation precision, recall, F1, balanced accuracy, and a confusion matrix in `[normal, defect]` order alongside accuracy.
-It also records a two-sided 95% Wilson interval for validation accuracy, which makes the uncertainty from the small holdout visible.
+It records two-sided 95% Wilson intervals for validation accuracy, defect precision, and defect recall, making uncertainty from the small holdout visible. Precision intervals are omitted when no defects are predicted because that rate is undefined.
 
 See [PLAN.md](PLAN.md) and [CASE_STUDY.md](CASE_STUDY.md).

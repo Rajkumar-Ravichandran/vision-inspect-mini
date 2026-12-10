@@ -70,6 +70,13 @@ def train_and_save(seed: int = 0) -> dict:
     acc = float(pipe.score(x_te, y_te))
     accuracy_interval = wilson_interval(int(np.count_nonzero(predictions == y_te)), len(y_te))
     confusion = confusion_matrix(y_te, predictions, labels=[0, 1])
+    _true_negative, false_positive, false_negative, true_positive = map(int, confusion.ravel())
+    predicted_defects = true_positive + false_positive
+    actual_defects = true_positive + false_negative
+    precision_interval = (
+        list(wilson_interval(true_positive, predicted_defects)) if predicted_defects else None
+    )
+    recall_interval = list(wilson_interval(true_positive, actual_defects))
     ART.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, ART / "model.joblib")
     meta = {
@@ -84,7 +91,9 @@ def train_and_save(seed: int = 0) -> dict:
         "val_accuracy_ci95": list(accuracy_interval),
         "val_balanced_accuracy": float(balanced_accuracy_score(y_te, predictions)),
         "val_precision": float(precision_score(y_te, predictions, zero_division=0)),
+        "val_precision_ci95": precision_interval,
         "val_recall": float(recall_score(y_te, predictions, zero_division=0)),
+        "val_recall_ci95": recall_interval,
         "val_f1": float(f1_score(y_te, predictions, zero_division=0)),
         "val_confusion_matrix": confusion.tolist(),
     }
