@@ -73,6 +73,13 @@ def test_training_metadata_records_seed_split_and_model(tmp_path, monkeypatch) -
     assert meta["train_samples"] + meta["validation_samples"] == 300
     assert meta["model"] == "LinearSVC"
     assert meta["feature_extractor"] == "HOG"
+    assert meta["split"] == {
+        "validation_size": 0.2,
+        "stratified": True,
+        "random_state": 17,
+    }
+    assert set(meta["environment"]) == {"python", "numpy", "scikit_image", "scikit_learn"}
+    assert all(meta["environment"].values())
     assert meta["val_accuracy"] >= 0.85
     assert 0 <= meta["val_balanced_accuracy"] <= 1
     assert 0 <= meta["val_precision"] <= 1

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import platform
+from importlib.metadata import version
 from pathlib import Path
 
 import joblib
@@ -24,6 +26,8 @@ from vinspect.data import build_dataset
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "artifacts"
+N_PER_CLASS = 150
+VALIDATION_SIZE = 0.2
 
 
 def _hog_features(images: np.ndarray) -> np.ndarray:
@@ -35,9 +39,11 @@ def _hog_features(images: np.ndarray) -> np.ndarray:
 
 
 def train_and_save(seed: int = 0) -> dict:
-    x, y = build_dataset(150, seed=seed)
+    x, y = build_dataset(N_PER_CLASS, seed=seed)
     x_h = _hog_features(x)
-    x_tr, x_te, y_tr, y_te = train_test_split(x_h, y, test_size=0.2, random_state=seed, stratify=y)
+    x_tr, x_te, y_tr, y_te = train_test_split(
+        x_h, y, test_size=VALIDATION_SIZE, random_state=seed, stratify=y
+    )
     pipe = Pipeline(
         [("scale", StandardScaler()), ("clf", LinearSVC(max_iter=5000, random_state=seed))]
     )
@@ -52,7 +58,18 @@ def train_and_save(seed: int = 0) -> dict:
         "feature_extractor": "HOG",
         "hog_orientations": 8,
         "seed": seed,
-        "n_per_class": 150,
+        "n_per_class": N_PER_CLASS,
+        "split": {
+            "validation_size": VALIDATION_SIZE,
+            "stratified": True,
+            "random_state": seed,
+        },
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": version("numpy"),
+            "scikit_image": version("scikit-image"),
+            "scikit_learn": version("scikit-learn"),
+        },
         "train_samples": len(y_tr),
         "validation_samples": len(y_te),
         "val_accuracy": acc,
